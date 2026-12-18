@@ -1,5 +1,6 @@
 import { createRoot } from '@wordpress/element';
 import '../styles/saas-theme.css';
+import '../styles/booking-surfaces.css';
 import CarparkBooking from './CarparkBooking';
 import RentcarBooking from './RentcarBooking';
 

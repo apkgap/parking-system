@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="th" data-theme="light">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design System | OK Parking</title><link rel="stylesheet" href="style.css?v=1797503576591863500"><script src="theme.js?v=1797503679302718800" defer></script></head>
+<body id="top" class="modern design-system"><header class="bar modern"><div class="wrap nav"><a class="brand" href="index.html"><span class="mark">OK</span> PARKING</a><nav class="links" aria-label="เมนูหลัก"><a href="carpark.html"  >จองที่จอดรถ</a> <a href="carrent.html"  >เช่ารถพร้อมคนขับ</a></nav><div class="actions"><button class="button" data-toggle type="button" aria-label="สลับโหมดมืด">☾ Dark</button><a href="login.html">เข้าสู่ระบบ</a><a class="button primary" href="register.html">สมัครสมาชิก</a></div></div></header>
+<main class="wrap page"><header class="heading"><span class="kicker">OK Parking / UI</span><h1>Design System</h1><p class="subtle">อ้างอิงสี ตัวอักษร responsive layout และสถานะที่ใช้ในหน้าจอง</p></header>
+<nav class="steps" aria-label="หัวข้อ Design System">
+<a href="#palette">สี</a><a href="#type">ตัวอักษร</a><a href="#layout">เลย์เอาต์</a>
+<a href="#components">คอมโพเนนต์</a><a href="#states">สถานะ</a><a href="#flows">เส้นทางผู้ใช้</a>
+</nav>
+<section id="palette" class="card section"><h2>ชุดสี Light / Dark</h2>
+<div class="token-grid">
+<div class="token"><strong>พื้นหน้า</strong><span class="token-color" style="--sample:#FFFFFF"></span><code>Light #FFFFFF</code><span class="token-color" style="--sample:#101010"></span><code>Dark #101010</code></div><div class="token"><strong>พื้นการ์ด</strong><span class="token-color" style="--sample:#FFFFFF"></span><code>Light #FFFFFF</code><span class="token-color" style="--sample:#1C1A1D"></span><code>Dark #1C1A1D</code></div><div class="token"><strong>ข้อความ</strong><span class="token-color" style="--sample:#101010"></span><code>Light #101010</code><span class="token-color" style="--sample:#FAF7F8"></span><code>Dark #FAF7F8</code></div><div class="token"><strong>ข้อความรอง</strong><span class="token-color" style="--sample:#625D61"></span><code>Light #625D61</code><span class="token-color" style="--sample:#C5BDC2"></span><code>Dark #C5BDC2</code></div><div class="token"><strong>เส้นแบ่ง</strong><span class="token-color" style="--sample:#DDD8DB"></span><code>Light #DDD8DB</code><span class="token-color" style="--sample:#3B353B"></span><code>Dark #3B353B</code></div><div class="token"><strong>ขอบช่องกรอก</strong><span class="token-color" style="--sample:#827980"></span><code>Light #827980</code><span class="token-color" style="--sample:#847982"></span><code>Dark #847982</code></div><div class="token"><strong>ปุ่มหลัก</strong><span class="token-color" style="--sample:#CF102D"></span><code>Light #CF102D</code><span class="token-color" style="--sample:#D41936"></span><code>Dark #D41936</code></div><div class="token"><strong>ลิงก์และโฟกัส</strong><span class="token-color" style="--sample:#CF102D"></span><code>Light #CF102D</code><span class="token-color" style="--sample:#FF8092"></span><code>Dark #FF8092</code></div><div class="token"><strong>พื้นสถานะเลือก</strong><span class="token-color" style="--sample:#FCE8EB"></span><code>Light #FCE8EB</code><span class="token-color" style="--sample:#402028"></span><code>Dark #402028</code></div>
+</div></section>
+<div class="grid section">
+<section id="type" class="card"><h2>ตัวอักษร</h2>
+<p class="type-display">จอดง่าย เดินทางสบาย</p><p>Hero 42–76 px · น้ำหนัก 500</p>
+<p class="type-title">เลือกช่องจอดรถ</p><p>ชื่อหน้า 32–46 px · หัวข้อ 22–28 px</p>
+<p>เนื้อหา 16 px / line-height 1.65 · ข้อความกำกับ 13 px</p>
+<p class="subtle">ParkingThai → Leelawadee UI → system-ui</p></section>
+<section id="layout" class="card"><h2>กริดและระยะห่าง</h2>
+<ul><li>มือถือ &lt; 768 px · ขอบด้านละ 16 px · หนึ่งคอลัมน์</li>
+<li>แท็บเล็ต 768–1023 px · ขอบด้านละ 24 px · สองคอลัมน์เมื่อพอดี</li>
+<li>เดสก์ท็อป ≥ 1024 px · ขอบขั้นต่ำด้านละ 32 px · เนื้อหากว้างสูงสุด 1200 px</li></ul>
+<p>ระยะหลัก 8 / 16 / 24 / 32 px · ปุ่มแคปซูล · มุมการ์ด 20 px · ปุ่มสูงขั้นต่ำ 46 px</p>
+<p>หน้าช่องจอดเดิมแสดงรายการเป็นค่าเริ่มต้นเมื่อกว้างต่ำกว่า 1024 px</p></section>
+</div>
+<section id="components" class="card section"><h2>คอมโพเนนต์และการใช้งาน</h2>
+<div class="actions"><button class="button primary" type="button">ปุ่มหลัก</button>
+<button class="button" type="button">ปุ่มรอง</button><button class="button" type="button" disabled>ปิดใช้งาน</button></div>
+<nav class="steps" aria-label="ตัวอย่างสเต็ปเปอร์"><a href="carpark.html">1. วันเวลาและรถ</a>
+<a class="active" href="parking-space.html" aria-current="step">2. ช่องจอดและทะเบียน</a>
+<a href="parking-details.html">3. ข้อมูลผู้จอง</a><a href="parking-review.html">4. ตรวจสอบ</a></nav>
+<div class="fields grid"><label>ทะเบียนรถ<input placeholder="กรอกทะเบียนรถ"></label>
+<label>สนามบิน<select><option>เลือกสนามบิน</option></select></label>
+<label>อีเมล<input type="email" value="example" aria-invalid="true" aria-describedby="email-example-error">
+<span id="email-example-error" class="accent">กรุณาตรวจรูปแบบอีเมล</span></label></div>
+<p class="subtle">ใช้ Tab เพื่อตรวจสถานะโฟกัสของปุ่มและช่องกรอก</p>
+</section>
+<section id="states" class="card section"><h2>สถานะการจอง</h2>
+<div class="grid"><p class="notice">กำลังตรวจช่องว่าง…</p><p class="notice">ไม่พบช่องว่างในช่วงเวลานี้</p>
+<p class="notice">ช่องที่เลือกไว้ไม่ว่างแล้ว กรุณาเลือกใหม่</p><p class="notice">ได้รับรายการจองแล้ว</p></div>
+<p>ผังช่องจอดใช้ข้อความและสถานะของปุ่มร่วมกับสี เช่น ว่าง เลือกแล้ว และไม่ว่าง</p>
+<a class="button" href="parking-space.html">เปิดผังและรายการช่องจอด</a>
+</section>
+<section id="flows" class="card section"><h2>เส้นทางผู้ใช้</h2>
+<p>จองที่จอด → วันเวลาและรถ → ช่องจอดและทะเบียน → ข้อมูลผู้จอง → ตรวจสอบ → ชำระเงิน</p>
+<p>เช่ารถ → ต้นทางและปลายทาง → เลือกประเภทรถ → ข้อมูลการเดินทาง → ชำระเงิน</p>
+<p>บัญชี → เข้าสู่ระบบ / สมัครสมาชิก / ลืมรหัสผ่าน → ข้อมูลบัญชี</p>
+</section></main>
+<footer class="foot"><div class="wrap">
+<div class="directory"><div><a class="brand" href="index.html"><span class="mark">OK</span> PARKING</a><p>ที่จอดรถและรถรับส่งสนามบิน</p></div>
+<nav aria-label="บริการ"><strong>บริการ</strong><a href="carpark.html">จองที่จอดรถ</a><a href="carrent.html">เช่ารถพร้อมคนขับ</a><a href="index.html#guide">วิธีจองที่จอดรถ</a></nav>
+<nav aria-label="บัญชี"><strong>บัญชีสมาชิก</strong><a href="profile.html">บัญชีของฉัน</a><a href="login.html">เข้าสู่ระบบ</a><a href="register.html">สมัครสมาชิก</a></nav>
+<a class="back" href="#top" aria-label="กลับด้านบน">↑</a></div>
+<div class="legal"><span>© OK Parking · ต้นแบบ</span><a href="design-system.html">Design System ↗</a></div>
+</div></footer></body></html>

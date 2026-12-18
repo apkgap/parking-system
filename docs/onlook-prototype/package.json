@@ -1,0 +1,8 @@
+{
+  "name": "ok-parking-design",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "python -m http.server 4188 --bind 127.0.0.1"
+  }
+}

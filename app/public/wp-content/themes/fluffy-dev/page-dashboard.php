@@ -23,7 +23,7 @@ if ( empty( $has_allowed_role ) ) {
 get_header();
 ?>
 
-<main id="primary" class="fluffy-main site-main">
+<main id="primary" class="fluffy-main site-main grow bg-white">
 	<div id="fluffy-dashboard-root" class="fluffy-react-root"></div>
 </main>
 

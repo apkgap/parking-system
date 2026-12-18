@@ -1,3 +1,4 @@
+import { RiArrowRightLine, RiCarLine, RiFileList3Line, RiSearchLine, RiUserLine } from '@remixicon/react';
 import { useEffect, useState } from '@wordpress/element';
 import { getConfig, wpAjax, wpRest } from '../shared/api';
 import { t } from '../shared/i18n';
@@ -151,41 +152,43 @@ export default function RentcarBooking() {
 	};
 
 	return (
-		<div id="fluffy-rentcar-app" className="fluffy-saas-shell">
-			<div className="fluffy-saas-container">
-				<div className="fluffy-saas-header">
+		<div id="fluffy-rentcar-app" className="fluffy-rentcar fluffy-modern-shell fluffy-saas-shell">
+			<div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+				<header className="fluffy-saas-header fluffy-modern-header">
+					{config.brandLogoUrl && <img className="fluffy-modern-logo" src={config.brandLogoUrl} width={56} height={56} alt="" />}
 					<div>
 						<h1 className="fluffy-saas-title">{t('จองบริการเช่ารถพร้อมคนขับ', 'Private Car Rental Booking')}</h1>
 						<p className="fluffy-saas-subtitle">
 							{t('ค้นหาเส้นทาง เลือกรถที่ต้องการ และกรอกข้อมูลการเดินทางได้ในหน้าเดียว', 'Search routes, select your vehicle package, and complete your reservation.')}
 						</p>
 					</div>
-					<div className="flex items-center gap-2 text-xs font-medium text-[#64748B]">
-						<span className="fluffy-saas-pill bg-[var(--fluffy-primary-soft)] text-[var(--fluffy-primary)]">1. {t('การจอง', 'Booking')}</span>
-						<span>→</span>
-						<span className="fluffy-saas-pill bg-white border border-[#E2E8F0]">2. {t('ชำระเงิน', 'Payment')}</span>
-						<span>→</span>
-						<span className="fluffy-saas-pill bg-white border border-[#E2E8F0]">3. {t('ยืนยัน', 'Confirmed')}</span>
-					</div>
-				</div>
+				</header>
+				<ol className="fluffy-wizard-nav fluffy-rentcar__steps" aria-label={t('ขั้นตอนการเช่ารถ', 'Rental steps')}>
+					{[t('การจอง', 'Booking'), t('ชำระเงิน', 'Payment'), t('ยืนยัน', 'Confirmed')].map((label, index) => (
+						<li key={label} className={`fluffy-wizard-btn ${index === 0 ? 'is-active' : ''}`} aria-current={index === 0 ? 'step' : undefined}>
+							<span className="fluffy-wizard-btn__num">{index + 1}</span>
+							<span className="fluffy-wizard-btn__label">{label}</span>
+						</li>
+					))}
+				</ol>
 
 				<section className="fluffy-saas-card mb-6">
-					<h2 className="mb-4 text-base font-semibold text-[#0F172A]">{t('1. ค้นหาเส้นทางและแพ็กเกจ', '1. Search Route & Packages')}</h2>
+					<h2 className="fluffy-modern-section-title"><RiSearchLine size={20} aria-hidden="true" />{t('ค้นหาเส้นทางและแพ็กเกจ', 'Search Route & Packages')}</h2>
 					<div className="grid gap-4 sm:grid-cols-3">
-						<select id="fluffy-rc-origin" className="fluffy-saas-select" value={origin} onChange={(e) => setOrigin(e.target.value)}>
+						<select id="fluffy-rc-origin" aria-label={t('ต้นทาง', 'Origin')} className="fluffy-saas-select" value={origin} onChange={(e) => setOrigin(e.target.value)}>
 							<option value="">{t('เลือกต้นทาง', 'Select Origin')}</option>
 							{locations.map((loc) => (
 								<option key={loc.id} value={loc.title}>{loc.title}</option>
 							))}
 						</select>
-						<select id="fluffy-rc-destination" className="fluffy-saas-select" value={destination} onChange={(e) => setDestination(e.target.value)}>
+						<select id="fluffy-rc-destination" aria-label={t('ปลายทาง', 'Destination')} className="fluffy-saas-select" value={destination} onChange={(e) => setDestination(e.target.value)}>
 							<option value="">{t('เลือกปลายทาง', 'Select Destination')}</option>
 							{locations.map((loc) => (
 								<option key={loc.id} value={loc.title}>{loc.title}</option>
 							))}
 						</select>
-						<button type="button" onClick={handleSearchPackages} className="fluffy-saas-btn fluffy-saas-btn-primary">
-							{t('ค้นหาราคา', 'Search Packages')}
+						<button type="button" onClick={handleSearchPackages} disabled={searching} className="fluffy-saas-btn fluffy-saas-btn-primary">
+							<RiSearchLine size={18} aria-hidden="true" />{t('ค้นหาราคา', 'Search Packages')}
 						</button>
 					</div>
 
@@ -201,6 +204,7 @@ export default function RentcarBooking() {
 										className={`fluffy-saas-space-btn ${active ? 'is-selected' : ''}`}
 										type="button"
 										key={pkg.id}
+										aria-pressed={active}
 										onClick={() => {
 											setSelectedPackage(pkg);
 											setOutbound((prev) => ({
@@ -216,7 +220,7 @@ export default function RentcarBooking() {
 										}}
 									>
 										<div className="font-semibold text-[#0F172A]">{pkg.car_type || pkg.title}</div>
-										<div className="mt-0.5 text-xs text-[#64748B]">{pkg.origin} → {pkg.destination}</div>
+										<div className="fluffy-rentcar__package-route">{pkg.origin} <RiArrowRightLine size={14} aria-hidden="true" /> {pkg.destination}</div>
 										<div className="mt-2 text-sm font-bold text-[var(--fluffy-primary)]">{Number(pkg.price).toLocaleString()} {t('บาท', 'THB')}</div>
 									</button>
 								);
@@ -225,10 +229,10 @@ export default function RentcarBooking() {
 					)}
 				</section>
 
-				<form id="fluffy-rentcar-form" className="grid gap-6 lg:grid-cols-12" onSubmit={handleSubmit}>
-					<div className="space-y-6 lg:col-span-8">
+				<form id="fluffy-rentcar-form" className="fluffy-rentcar__form" onSubmit={handleSubmit}>
+					<div className="fluffy-rentcar__fields">
 						<section className="fluffy-saas-card">
-							<h2 className="mb-4 text-base font-semibold text-[#0F172A]">{t('2. ข้อมูลผู้จอง', '2. Personal Information')}</h2>
+							<h2 className="fluffy-modern-section-title"><RiUserLine size={20} aria-hidden="true" />{t('ข้อมูลผู้จอง', 'Personal Information')}</h2>
 							<div className="grid gap-4 sm:grid-cols-2">
 								<div>
 									<label htmlFor="fluffy-rc-fullname" className="fluffy-saas-label">{t('ชื่อ - นามสกุล', 'Full Name')} *</label>
@@ -250,20 +254,20 @@ export default function RentcarBooking() {
 						</section>
 
 						<section className="fluffy-saas-card">
-							<div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-								<h2 className="text-base font-semibold text-[#0F172A]">{t('3. รายละเอียดการเดินทาง', '3. Travel Details')}</h2>
-								<div className="inline-flex rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-1">
+							<div className="fluffy-rentcar__trip-heading">
+								<h2 className="fluffy-modern-section-title"><RiCarLine size={20} aria-hidden="true" />{t('รายละเอียดการเดินทาง', 'Travel Details')}</h2>
+								<div className="fluffy-rentcar__trip-options" role="group" aria-label={t('รูปแบบการเดินทาง', 'Trip type')}>
 									<button
 										type="button"
+										aria-pressed={tripType === 0}
 										onClick={() => setTripType(0)}
-										className={`rounded-md px-3 py-1.5 text-xs font-semibold transition ${tripType === 0 ? 'bg-[var(--fluffy-primary)] text-white' : 'text-[#64748B]'}`}
 									>
 										{t('เที่ยวเดียว', 'One Way')}
 									</button>
 									<button
 										type="button"
+										aria-pressed={tripType === 1}
 										onClick={() => setTripType(1)}
-										className={`rounded-md px-3 py-1.5 text-xs font-semibold transition ${tripType === 1 ? 'bg-[var(--fluffy-primary)] text-white' : 'text-[#64748B]'}`}
 									>
 										{t('ไป-กลับ', 'Round Trip')}
 									</button>
@@ -331,9 +335,9 @@ export default function RentcarBooking() {
 						</section>
 					</div>
 
-					<aside className="lg:col-span-4">
-						<div className="fluffy-saas-card sticky top-6">
-							<h3 className="mb-4 text-base font-semibold text-[#0F172A]">{t('สรุปการเช่ารถ', 'Rental Summary')}</h3>
+					<aside className="fluffy-rentcar__sidebar">
+						<div className="fluffy-saas-card fluffy-rentcar__summary">
+							<h2 className="fluffy-modern-section-title"><RiFileList3Line size={20} aria-hidden="true" />{t('สรุปการเช่ารถ', 'Rental Summary')}</h2>
 							<div className="space-y-2.5 text-sm text-[#64748B]">
 								<div className="flex justify-between">
 									<span>{t('แพ็กเกจ', 'Package')}</span>
@@ -349,13 +353,13 @@ export default function RentcarBooking() {
 										<span>-{discount.toLocaleString()} {t('บาท', 'THB')}</span>
 									</div>
 								)}
-								<div className="flex justify-between border-t border-[#E2E8F0] pt-3 text-base font-bold text-[#0F172A]">
+								<div className="fluffy-modern-total">
 									<span>{t('ยอดสุทธิ', 'Total')}</span>
-									<span className="text-[var(--fluffy-primary)]">{finalPrice.toLocaleString()} {t('บาท', 'THB')}</span>
+									<span className="fluffy-modern-total__price">{finalPrice.toLocaleString()} {t('บาท', 'THB')}</span>
 								</div>
 							</div>
 
-							<div className="mt-5 flex gap-2">
+							<div className="fluffy-rentcar__coupon">
 								<input id="fluffy-rc-coupon" className="fluffy-saas-input" type="text" placeholder={t('รหัสคูปอง', 'Coupon code')} value={couponCode} onChange={(e) => setCouponCode(e.target.value)} />
 								<button type="button" onClick={handleValidateCoupon} className="fluffy-saas-btn fluffy-saas-btn-secondary">
 									{t('ใช้', 'Apply')}

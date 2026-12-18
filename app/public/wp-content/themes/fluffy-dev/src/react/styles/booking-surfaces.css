@@ -1,0 +1,239 @@
+/* Rental booking and dashboard surfaces */
+.fluffy-modern-shell {
+	--fluffy-bg: #fff;
+	min-height: 0;
+	padding: 22px 0 48px;
+}
+
+.fluffy-modern-shell .fluffy-modern-header {
+	align-items: center;
+	justify-content: flex-start;
+	gap: 14px;
+	margin-bottom: 18px;
+	padding: 5px 0 12px;
+}
+
+.fluffy-modern-header__identity {
+	display: flex;
+	flex: 1;
+	align-items: center;
+	gap: 14px;
+	min-width: 0;
+}
+
+.fluffy-modern-logo,
+.fluffy-modern-header__icon {
+	flex: 0 0 auto;
+	width: 56px;
+	height: 56px;
+}
+
+.fluffy-modern-header__icon {
+	display: grid;
+	place-items: center;
+	border-radius: 12px;
+	background: var(--fluffy-primary-soft);
+	color: #086b8d;
+}
+
+.fluffy-modern-shell .fluffy-saas-title {
+	font-size: clamp(23px, 2.25vw, 32px);
+	font-weight: 700;
+	line-height: 1.2;
+}
+
+.fluffy-modern-shell .fluffy-saas-subtitle {
+	margin-top: 7px;
+}
+
+.fluffy-modern-shell .fluffy-saas-card {
+	padding: 18px;
+	border: 0;
+}
+
+.fluffy-modern-shell :is(.fluffy-saas-input, .fluffy-saas-select, .fluffy-datepicker__trigger, .fluffy-timepicker__trigger, .fluffy-saas-btn-secondary) {
+	min-height: 44px;
+	border: 0;
+	background: #f1f5f9;
+}
+
+.fluffy-modern-shell :is(.fluffy-saas-input, .fluffy-saas-select, .fluffy-datepicker__trigger, .fluffy-timepicker__trigger, button):focus-visible {
+	outline: 2px solid #086b8d;
+	outline-offset: 2px;
+	box-shadow: none;
+}
+
+.fluffy-modern-shell :is(.fluffy-datepicker__popover, .fluffy-timepicker__popover) {
+	box-shadow: none;
+}
+
+.fluffy-modern-shell .fluffy-saas-btn-primary {
+	min-height: 44px;
+	color: #fff;
+}
+
+.fluffy-modern-section-title {
+	display: flex;
+	align-items: center;
+	gap: 9px;
+	margin: 0 0 14px;
+	color: var(--fluffy-text);
+	font-size: 18px;
+	font-weight: 700;
+}
+
+.fluffy-modern-section-title svg {
+	flex-shrink: 0;
+	color: #086b8d;
+}
+
+.fluffy-rentcar .fluffy-rentcar__steps {
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	max-width: 600px;
+	margin: 0 auto 20px;
+	list-style: none;
+}
+
+.fluffy-modern-shell .fluffy-saas-space-btn {
+	padding: 14px;
+	border: 0;
+	background: #f1f5f9;
+}
+
+.fluffy-modern-shell .fluffy-saas-space-btn:hover,
+.fluffy-modern-shell .fluffy-saas-space-btn.is-selected {
+	background: var(--fluffy-primary-soft);
+}
+
+.fluffy-modern-shell .fluffy-saas-space-btn.is-selected {
+	outline: 2px solid var(--fluffy-primary);
+	outline-offset: -2px;
+}
+
+.fluffy-rentcar__package-route {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	margin-top: 3px;
+	color: #475569;
+	font-size: 12px;
+}
+
+.fluffy-rentcar__package-route svg {
+	flex-shrink: 0;
+}
+
+.fluffy-rentcar__form,
+.fluffy-rentcar__fields {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	align-content: start;
+	gap: 16px;
+	min-width: 0;
+}
+
+.fluffy-rentcar__trip-heading {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px 16px;
+	margin-bottom: 14px;
+}
+
+.fluffy-rentcar__trip-heading .fluffy-modern-section-title {
+	margin: 0;
+}
+
+.fluffy-rentcar__trip-options,
+.fluffy-dashboard__tabs {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+	padding: 4px;
+	border-radius: 10px;
+	background: #eef3f8;
+}
+
+.fluffy-rentcar__trip-options button,
+.fluffy-dashboard__tab {
+	min-height: 40px;
+	padding: 5px 12px;
+	border-radius: 7px;
+	color: #475569;
+	font-size: 13px;
+	font-weight: 600;
+}
+
+.fluffy-rentcar__trip-options button[aria-pressed='true'],
+.fluffy-dashboard__tab[aria-pressed='true'] {
+	background: var(--fluffy-primary);
+	color: #fff;
+}
+
+.fluffy-modern-total {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 6px 10px;
+	padding: 12px;
+	border-radius: 8px;
+	background: var(--fluffy-primary-soft);
+	color: var(--fluffy-text);
+	font-weight: 700;
+}
+
+.fluffy-modern-total__price {
+	color: #075c78;
+	font-size: 20px;
+}
+
+.fluffy-rentcar__coupon {
+	display: flex;
+	gap: 8px;
+	margin-top: 16px;
+}
+
+.fluffy-rentcar__coupon input {
+	min-width: 0;
+}
+
+@media (min-width: 1024px) {
+	.fluffy-rentcar__form {
+		grid-template-columns: minmax(0, 1fr) 340px;
+		gap: 24px;
+	}
+
+	.fluffy-rentcar__summary {
+		position: sticky;
+		top: 80px;
+	}
+}
+
+@media (max-width: 639px) {
+	.fluffy-modern-logo,
+	.fluffy-modern-header__icon {
+		width: 40px;
+		height: 40px;
+	}
+
+	.fluffy-rentcar .fluffy-wizard-btn {
+		grid-template-rows: 24px auto;
+		gap: 4px;
+		font-size: 12px;
+	}
+
+	.fluffy-rentcar .fluffy-wizard-btn__num {
+		width: 24px;
+		height: 24px;
+	}
+
+	.fluffy-rentcar .fluffy-wizard-btn__label {
+		display: block;
+	}
+
+	.fluffy-rentcar .fluffy-wizard-btn + .fluffy-wizard-btn::before {
+		inset-block-start: 15px;
+	}
+}

@@ -7,6 +7,7 @@ logs/
 conf/
 AGENTS.md
 parking-platform/
+frontend/
 
 # Dependencies
 node_modules/
