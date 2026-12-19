@@ -8,6 +8,7 @@ conf/
 AGENTS.md
 parking-platform/
 frontend/
+frontend-next/
 
 # Dependencies
 node_modules/
