@@ -1,11 +1,15 @@
 import {
+	RiAddLine,
 	RiArrowLeftLine,
 	RiArrowRightLine,
+	RiBox3Line,
 	RiCalendarLine,
 	RiCarLine,
 	RiCheckLine,
 	RiArrowDownSLine,
 	RiCloseLine,
+	RiDownloadLine,
+	RiFullscreenLine,
 	RiParkingBoxLine,
 	RiListUnordered,
 	RiLayoutGridLine,
@@ -66,10 +70,15 @@ export default function ParkingStep2({ onBack, onNext }) {
 	} = useCarparkStore();
 
 	const [isMobile, setIsMobile] = useState(getIsMobileViewport);
-	const [displayMode, setDisplayMode] = useState(() => (getIsMobileViewport() ? 'list' : 'map'));
+	const [displayMode, setDisplayMode] = useState('3d');
 	const sheetRef = useRef(null);
 	const viewRef = useRef(null);
 	const mapRef = useRef(null);
+	const host3DRef = useRef(null);
+	const viewer3DRef = useRef(null);
+	const callbacksRef = useRef({});
+	const [loading3D, setLoading3D] = useState(false);
+	const [error3D, setError3D] = useState(null);
 	const [selectedAreaId, setSelectedAreaId] = useState(null);
 	const [expandedCarIndex, setExpandedCarIndex] = useState(0);
 	const [sheetCarIndex, setSheetCarIndex] = useState(null);
@@ -157,6 +166,14 @@ export default function ParkingStep2({ onBack, onNext }) {
 	const changeParkingArea = (id) => {
 		setSelectedAreaId(id);
 		mapRef.current?.scrollTo({ top: 0, left: 0 });
+		if (viewer3DRef.current) {
+			const targetArea = rowPairs.find((area) => area.id === id);
+			if (targetArea) {
+				viewer3DRef.current.flyToRow(targetArea.label);
+			} else {
+				viewer3DRef.current.resetCamera();
+			}
+		}
 	};
 	const progress = t(
 		`เลือกแล้ว ${selectedCount} จาก ${totalVehicles} คัน`,
@@ -206,6 +223,92 @@ export default function ParkingStep2({ onBack, onNext }) {
 			setActiveCarIndex(car.carIndex);
 		}
 	};
+
+	const selectedAreaRowYs = useMemo(() => {
+		if (!selectedArea) {
+			return null;
+		}
+		return new Set(selectedArea.rows.map((row) => row.y));
+	}, [selectedArea]);
+
+	callbacksRef.current = {
+		onSelectSpace: (space) => {
+			handleSelectSpace(space);
+		},
+		onSelectOwnCar: (carIdx) => {
+			if (isMobile) {
+				setActiveCarIndex(carIdx);
+				setSheetCarIndex(carIdx);
+			} else {
+				setActiveCarIndex(carIdx);
+				setExpandedCarIndex(carIdx);
+			}
+		},
+	};
+
+	useEffect(() => {
+		if (displayMode !== '3d' || !hasChecked || checking || loadError || conditionError || filteredSpaces.length === 0) {
+			return undefined;
+		}
+		const container = host3DRef.current;
+		if (!container) {
+			return undefined;
+		}
+
+		let cancelled = false;
+		setLoading3D(true);
+		setError3D(null);
+
+		import('./parking3d/mountParking3D')
+			.then(({ mountParking3D }) => {
+				if (cancelled || !host3DRef.current) {
+					return;
+				}
+				const viewer = mountParking3D(
+					host3DRef.current,
+					{
+						layout,
+						occupiedIds,
+						carSlots,
+						activeCarIndex,
+						selectedAreaRowYs,
+					},
+					{
+						onSelectSpace: (space) => callbacksRef.current.onSelectSpace?.(space),
+						onSelectOwnCar: (carIdx) => callbacksRef.current.onSelectOwnCar?.(carIdx),
+					}
+				);
+				viewer3DRef.current = viewer;
+				setLoading3D(false);
+			})
+			.catch((err) => {
+				if (!cancelled) {
+					console.error('[Fluffy 3D] Failed to load 3D view:', err);
+					setError3D(t('ไม่สามารถโหลดมุมมอง 3D ได้ กรุณาใช้มุมมองผังหรือรายการแทน', 'Unable to load 3D view. Please use Map or List view instead.'));
+					setLoading3D(false);
+				}
+			});
+
+		return () => {
+			cancelled = true;
+			if (viewer3DRef.current) {
+				viewer3DRef.current.dispose();
+				viewer3DRef.current = null;
+			}
+		};
+	}, [displayMode, hasChecked, checking, loadError, conditionError, filteredSpaces.length > 0]);
+
+	useEffect(() => {
+		if (viewer3DRef.current) {
+			viewer3DRef.current.update({
+				layout,
+				occupiedIds,
+				carSlots,
+				activeCarIndex,
+				selectedAreaRowYs,
+			});
+		}
+	}, [layout, occupiedIds, carSlots, activeCarIndex, selectedAreaRowYs]);
 
 	useEffect(() => {
 		const dialog = sheetRef.current;
@@ -361,6 +464,7 @@ export default function ParkingStep2({ onBack, onNext }) {
 							)}
 						</div>
 						<div id="fluffy-step2-view-switch" className="fluffy-step2__view-switch" role="group" aria-label={t('มุมมองช่องจอด', 'Parking view')}>
+							<button className="fluffy-step2__view-btn" type="button" aria-pressed={displayMode === '3d'} onClick={() => setDisplayMode('3d')}><RiBox3Line size={17} aria-hidden="true" />3D</button>
 							<button className="fluffy-step2__view-btn" type="button" aria-pressed={displayMode === 'map'} onClick={() => setDisplayMode('map')}><RiLayoutGridLine size={17} aria-hidden="true" />{t('ผัง', 'Map')}</button>
 							<button className="fluffy-step2__view-btn" type="button" aria-pressed={displayMode === 'list'} onClick={() => setDisplayMode('list')}><RiListUnordered size={17} aria-hidden="true" />{t('รายการ', 'List')}</button>
 						</div>
@@ -471,6 +575,45 @@ export default function ParkingStep2({ onBack, onNext }) {
 							>
 								<RiArrowLeftLine size={16} aria-hidden="true" /> {t('กลับไปเปลี่ยนสถานที่', 'Change Location')}
 							</button>
+						</div>
+					) : displayMode === '3d' ? (
+						<div id="fluffy-step2-3d-view" className="fluffy-step2__3d-wrap">
+							<p id="fluffy-step2-3d-hint" className="fluffy-step2__3d-hint">
+								{t('ลากเพื่อหมุน · เลื่อนล้อเพื่อซูม · กดช่องสีเขียวเพื่อเลือก', 'Drag to orbit · Scroll to zoom · Click a green bay to select')}
+							</p>
+							{loading3D && !error3D && (
+								<div className="fluffy-step2__3d-status">
+									<ParkingMapSkeleton />
+								</div>
+							)}
+							{error3D ? (
+								<div className="fluffy-step2__3d-status">
+									<p>{error3D}</p>
+									<button type="button" className="fluffy-step2__view-btn" onClick={() => setDisplayMode('map')}>
+										<RiLayoutGridLine size={16} aria-hidden="true" /> {t('สลับไปผัง 2D', 'Switch to 2D Map')}
+									</button>
+								</div>
+							) : (
+								<div id="fluffy-step2-3d-canvas" className="fluffy-step2__3d-canvas" ref={host3DRef} />
+							)}
+							{!error3D && (
+								<div id="fluffy-step2-3d-controls" className="fluffy-step2__3d-controls" role="group" aria-label={t('ควบคุมมุมมอง 3D', '3D camera controls')}>
+									<button type="button" className="fluffy-step2__3d-btn" aria-label={t('ซูมเข้า', 'Zoom in')} onClick={() => viewer3DRef.current?.zoomIn()}>
+										<RiAddLine size={17} aria-hidden="true" />
+									</button>
+									<button type="button" className="fluffy-step2__3d-btn" aria-label={t('ซูมออก', 'Zoom out')} onClick={() => viewer3DRef.current?.zoomOut()}>
+										<RiSubtractLine size={17} aria-hidden="true" />
+									</button>
+									<button type="button" className="fluffy-step2__3d-btn" onClick={() => viewer3DRef.current?.resetCamera()}>
+										<RiFullscreenLine size={16} aria-hidden="true" />
+										<span>{t('ดูมุมกว้าง', 'Overview')}</span>
+									</button>
+									<button type="button" className="fluffy-step2__3d-btn" onClick={() => viewer3DRef.current?.exportGLB()}>
+										<RiDownloadLine size={16} aria-hidden="true" />
+										<span>Export .glb</span>
+									</button>
+								</div>
+							)}
 						</div>
 					) : displayMode === 'map' ? (
 						<div id="fluffy-step2-map-view" className="fluffy-step2__map-frame">
