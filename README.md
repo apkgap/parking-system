@@ -52,6 +52,21 @@
 
 ![Step 2: ผังช่องจอดและช่องกรอกทะเบียน](docs/images/carpark-step2-parking-map.png)
 
+##### ตัวอย่างระบบ 3D Smart Parking (Shared Engine — Animation & Screenshots)
+
+> ภาพตัวอย่างด้านล่างบันทึกจากตัว engine 3D ชุดเดียวกัน (Pure Three.js adapter ใน `fluffy-dev` ใช้โมเดลรถ EV, พิกัด, shader และสีเดียวกับ Headless)
+
+![3D Smart Parking Animation Demo](docs/preview/3d-smart-parking-demo.gif)
+
+| มุมมอง | ตัวอย่าง |
+| --- | --- |
+| **3D Light Mode (Overview)** — หลังคากันแดดโปร่งแสง, เสาไฟถนน และรั้วรอบลาน | ![3D Light Mode](docs/preview/02-3d-light-overview.png) |
+| **3D Dark Mode** — โคมไฟ LED พร้อม light pool บนพื้นและกรอบ SDF เรืองแสง | ![3D Dark Mode](docs/preview/03-3d-dark-mode.png) |
+| **Rear-In EV Close-Up** — โมเดลรถ EV (`ExtrudeGeometry`) ล้อ/แม็ก/ใต้ท้องครบ | ![3D Rear-In Close-Up](docs/preview/04-3d-rear-in-closeup.png) |
+| **Multi-Car Badges (`F2 #1`, `F3 #2`, `F4 #3`)** — ป้ายเลขคันลอยเหนือรถ | ![3D Multi-Car Badges](docs/preview/06-3d-multi-car-badges.png) |
+
+![OK Parking Booking Steps Flow](docs/preview/booking-steps-flow.gif)
+
 ---
 
 #### Step 3: เลือกบริการเสริมและกรอกข้อมูลผู้จอง
