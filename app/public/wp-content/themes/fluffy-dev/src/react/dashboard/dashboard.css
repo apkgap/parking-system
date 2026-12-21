@@ -1,0 +1,92 @@
+.fluffy-dashboard__kpis {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 10px;
+}
+
+.fluffy-dashboard__kpi {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	min-width: 0;
+	padding: 12px;
+	border-radius: 10px;
+	background: #f1f5f9;
+}
+
+.fluffy-dashboard__kpi-icon {
+	display: grid;
+	flex: 0 0 36px;
+	place-items: center;
+	height: 36px;
+	border-radius: 8px;
+	background: var(--fluffy-primary-soft);
+	color: #086b8d;
+}
+
+.fluffy-dashboard__kpi .fluffy-saas-kpi-value {
+	margin: 0;
+	font-size: 24px;
+	line-height: 1.1;
+	font-variant-numeric: tabular-nums;
+}
+
+.fluffy-dashboard__toolbar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	margin-bottom: 14px;
+}
+
+.fluffy-dashboard__search-box {
+	position: relative;
+	flex: 0 1 290px;
+}
+
+.fluffy-dashboard__search-box svg {
+	position: absolute;
+	inset-inline-start: 12px;
+	top: 13px;
+	color: #475569;
+	pointer-events: none;
+}
+
+.fluffy-dashboard__search-box input {
+	padding-inline-start: 38px;
+}
+
+.fluffy-dashboard__table {
+	min-width: 560px;
+}
+
+.fluffy-dashboard__table-body tr:nth-child(even) {
+	background: #f8fafc;
+}
+
+.fluffy-dashboard__empty {
+	padding: 32px 16px;
+	border-radius: 10px;
+	background: #f1f5f9;
+	color: #475569;
+	text-align: center;
+	font-size: 14px;
+}
+
+@media (min-width: 1024px) {
+	.fluffy-dashboard__kpis {
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		gap: 16px;
+	}
+}
+
+@media (max-width: 639px) {
+	.fluffy-dashboard__search-box {
+		flex-basis: 100%;
+	}
+
+	.fluffy-dashboard__tabs {
+		width: 100%;
+	}
+}

@@ -1,5 +1,8 @@
+import { RiCarLine, RiDashboardLine, RiDownload2Line, RiParkingBoxLine, RiRefreshLine, RiRouteLine, RiSearchLine, RiSteering2Line } from '@remixicon/react';
 import { createRoot, useEffect, useState } from '@wordpress/element';
 import '../styles/saas-theme.css';
+import '../styles/booking-surfaces.css';
+import './dashboard.css';
 import { getConfig, wpRest } from '../shared/api';
 import { t } from '../shared/i18n';
 import { TableSkeleton } from '../shared/Skeleton';
@@ -70,64 +73,60 @@ function FrontendDashboardApp() {
 	});
 
 	const tabs = [
-		{ id: 'parking', label: `${t('จองที่จอดรถ', 'Parking')} (${data.parking.length})` },
-		{ id: 'rentals', label: `${t('เช่ารถ', 'Car Rentals')} (${data.rentals.length})` },
-		{ id: 'drivers', label: `${t('คนขับรถ', 'Drivers')} (${data.drivers.length})` },
-		{ id: 'transport', label: `${t('งานรับ-ส่ง', 'Transport')} (${data.transport.length})` },
+		{ id: 'parking', label: t('จองที่จอดรถ', 'Parking'), icon: RiParkingBoxLine },
+		{ id: 'rentals', label: t('จองเช่ารถ', 'Car Rentals'), icon: RiCarLine },
+		{ id: 'drivers', label: t('พนักงานขับรถ', 'Drivers'), icon: RiSteering2Line },
+		{ id: 'transport', label: t('งานรับ-ส่ง', 'Transport'), icon: RiRouteLine },
 	];
 
 	return (
-		<div id="fluffy-dashboard-app" className="fluffy-dashboard fluffy-saas-shell">
-			<div id="fluffy-dashboard-container" className="fluffy-dashboard__container fluffy-saas-container space-y-6">
-				<div id="fluffy-dashboard-header" className="fluffy-dashboard__header fluffy-saas-header">
-					<div>
-						<h1 className="fluffy-dashboard__title fluffy-saas-title">{t('แดชบอร์ดจัดการระบบจอง', 'Booking Management Dashboard')}</h1>
-						<p className="fluffy-dashboard__subtitle fluffy-saas-subtitle">
-							{t('ติดตามสถานะการจองที่จอดรถ เช่ารถ คนขับ และงานรับ-ส่งแบบเรียลไทม์', 'Monitor parking bookings, car rentals, drivers, and ride assignments.')}
-						</p>
+		<div id="fluffy-dashboard-app" className="fluffy-dashboard fluffy-modern-shell fluffy-saas-shell">
+			<div id="fluffy-dashboard-container" className="fluffy-dashboard__container mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8">
+				<header id="fluffy-dashboard-header" className="fluffy-dashboard__header fluffy-modern-header fluffy-saas-header">
+					<div className="fluffy-modern-header__identity">
+						<span className="fluffy-modern-header__icon"><RiDashboardLine size={26} aria-hidden="true" /></span>
+						<div>
+							<h1 className="fluffy-dashboard__title fluffy-saas-title">{t('แดชบอร์ดจัดการระบบจอง', 'Booking Management Dashboard')}</h1>
+							<p className="fluffy-dashboard__subtitle fluffy-saas-subtitle">
+								{t('ติดตามสถานะการจองที่จอดรถ เช่ารถ คนขับ และงานรับ-ส่งแบบเรียลไทม์', 'Monitor parking bookings, car rentals, drivers, and ride assignments.')}
+							</p>
+						</div>
 					</div>
 					<div className="flex flex-wrap gap-2">
 						<button
 							type="button"
+							disabled={loading || !currentRows.length}
 							onClick={() => exportRowsToCsv(`fluffy-${activeTab}.csv`, currentRows)}
 							className="fluffy-saas-btn fluffy-saas-btn-secondary"
 						>
-							{t('Export CSV', 'Export CSV')}
+							<RiDownload2Line size={17} aria-hidden="true" />{t('ส่งออก CSV', 'Export CSV')}
 						</button>
 						<button type="button" onClick={loadAll} disabled={loading} className="fluffy-saas-btn fluffy-saas-btn-primary">
-							{loading ? t('กำลังโหลด...', 'Refreshing...') : t('รีเฟรชข้อมูล', 'Refresh')}
+							<RiRefreshLine size={17} aria-hidden="true" />{loading ? t('กำลังโหลด...', 'Refreshing...') : t('รีเฟรชข้อมูล', 'Refresh')}
 						</button>
 					</div>
+				</header>
+
+				<div id="fluffy-dashboard-kpis" className="fluffy-dashboard__kpis">
+					{tabs.map(({ id, label, icon: Icon }) => (
+						<div className="fluffy-dashboard__kpi" key={id}>
+							<span className="fluffy-dashboard__kpi-icon"><Icon size={21} aria-hidden="true" /></span>
+							<div>
+								<div className="fluffy-saas-kpi-label">{label}</div>
+								<div className="fluffy-saas-kpi-value">{data[id].length}</div>
+							</div>
+						</div>
+					))}
 				</div>
 
-				<div id="fluffy-dashboard-kpis" className="fluffy-dashboard__kpis fluffy-saas-kpi-grid">
-					<div className="fluffy-saas-card">
-						<div className="fluffy-saas-kpi-label">{t('จองที่จอดรถ', 'Parking Bookings')}</div>
-						<div className="fluffy-saas-kpi-value">{data.parking.length}</div>
-					</div>
-					<div className="fluffy-saas-card">
-						<div className="fluffy-saas-kpi-label">{t('จองเช่ารถ', 'Car Rentals')}</div>
-						<div className="fluffy-saas-kpi-value">{data.rentals.length}</div>
-					</div>
-					<div className="fluffy-saas-card">
-						<div className="fluffy-saas-kpi-label">{t('พนักงานขับรถ', 'Drivers')}</div>
-						<div className="fluffy-saas-kpi-value">{data.drivers.length}</div>
-					</div>
-					<div className="fluffy-saas-card">
-						<div className="fluffy-saas-kpi-label">{t('งานรับ-ส่ง', 'Ride Assignments')}</div>
-						<div className="fluffy-saas-kpi-value">{data.transport.length}</div>
-					</div>
-				</div>
-
-				<div id="fluffy-dashboard-panel" className="fluffy-dashboard__panel fluffy-saas-card p-0 overflow-hidden">
-					<div className="flex flex-col gap-3 border-b border-[#E2E8F0] p-4 md:flex-row md:items-center md:justify-between">
-						<div id="fluffy-dashboard-tabs" className="fluffy-dashboard__tabs flex flex-wrap gap-1.5">
+				<div id="fluffy-dashboard-panel" className="fluffy-dashboard__panel">
+					<div className="fluffy-dashboard__toolbar">
+						<div id="fluffy-dashboard-tabs" className="fluffy-dashboard__tabs" role="group" aria-label={t('ประเภทข้อมูล', 'Record type')}>
 							{tabs.map((tab) => (
 								<button
 									id={`fluffy-dash-tab-${tab.id}`}
-									className={`rounded-lg px-3.5 py-2 text-sm font-semibold transition ${
-										activeTab === tab.id ? 'bg-[var(--fluffy-primary)] text-white' : 'text-[#64748B] hover:bg-[#F8FAFC] hover:text-[#0F172A]'
-									}`}
+									className="fluffy-dashboard__tab"
+									aria-pressed={activeTab === tab.id}
 									type="button"
 									key={tab.id}
 									onClick={() => setActiveTab(tab.id)}
@@ -136,24 +135,28 @@ function FrontendDashboardApp() {
 								</button>
 							))}
 						</div>
-						<input
-							id="fluffy-dashboard-search"
-							className="fluffy-dashboard__search fluffy-saas-input md:!w-72"
-							type="text"
-							placeholder={t('ค้นหารหัส ชื่อลูกค้า ทะเบียนรถ...', 'Search code, customer, plate...')}
-							value={search}
-							onChange={(e) => setSearch(e.target.value)}
-						/>
+						<div className="fluffy-dashboard__search-box">
+							<RiSearchLine size={18} aria-hidden="true" />
+							<input
+								id="fluffy-dashboard-search"
+								className="fluffy-dashboard__search fluffy-saas-input"
+								type="search"
+								aria-label={t('ค้นหารายการ', 'Search records')}
+								placeholder={t('ค้นหารหัส ชื่อ หรือทะเบียนรถ', 'Search code, name, or plate')}
+								value={search}
+								onChange={(e) => setSearch(e.target.value)}
+							/>
+						</div>
 					</div>
 
 					{loading ? (
 						<TableSkeleton rows={6} />
 					) : currentRows.length === 0 ? (
-						<div className="p-10 text-center text-sm text-[#64748B]">{t('ไม่พบข้อมูล', 'No records found.')}</div>
+						<div className="fluffy-dashboard__empty">{t('ไม่พบข้อมูล', 'No records found.')}</div>
 					) : (
 						<div className="overflow-x-auto">
 							<table id="fluffy-dashboard-table" className="fluffy-dashboard__table w-full border-collapse text-left text-sm">
-								<thead className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-xs font-semibold uppercase text-[#64748B]">
+								<thead className="bg-[#F1F5F9] text-xs font-semibold text-[#475569]">
 									<tr>
 										<th className="px-4 py-3">{t('รหัส', 'Code / ID')}</th>
 										<th className="px-4 py-3">{t('ชื่อ / รายการ', 'Name / Title')}</th>
@@ -161,7 +164,7 @@ function FrontendDashboardApp() {
 										<th className="px-4 py-3">{t('สถานะ', 'Status')}</th>
 									</tr>
 								</thead>
-								<tbody className="divide-y divide-[#E2E8F0]">
+								<tbody className="fluffy-dashboard__table-body">
 									{currentRows.map((row, idx) => (
 										<tr key={row.id || idx} className="hover:bg-[#F8FAFC]">
 											<td className="px-4 py-3 font-semibold text-[#0F172A]">
@@ -176,7 +179,7 @@ function FrontendDashboardApp() {
 													: row.phone || (typeof row.location_park === 'object' ? row.location_park?.name : row.location_park) || '-'}
 											</td>
 											<td className="px-4 py-3">
-												<span className="fluffy-saas-pill bg-[var(--fluffy-primary-soft)] text-[var(--fluffy-primary)]">
+												<span className="fluffy-saas-pill bg-[var(--fluffy-primary-soft)] text-[#075c78]">
 													{row.tracking_check_status || row.status_job || row.status || 'pending'}
 												</span>
 											</td>

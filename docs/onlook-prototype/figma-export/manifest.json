@@ -1,0 +1,15 @@
+{
+  "name": "OK Parking • Import 90",
+  "id": "1873611206842398612",
+  "api": "1.0.0",
+  "main": "code.js",
+  "editorType": [
+    "figma"
+  ],
+  "documentAccess": "dynamic-page",
+  "networkAccess": {
+    "allowedDomains": [
+      "none"
+    ]
+  }
+}
