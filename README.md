@@ -2,10 +2,13 @@
 
 ระบบจองที่จอดรถสนามบิน, จองบริการเช่ารถพร้อมคนขับ และระบบสมาชิก/แอดมิน บน WordPress Theme (`fluffy-dev`) พัฒนาด้วย React (`@wordpress/scripts`)
 
-![WordPress](https://img.shields.io/badge/WordPress-6.0%2B-21759B?logo=wordpress&logoColor=white)
+![WordPress](https://img.shields.io/badge/WordPress-7.1.5-21759B?logo=wordpress&logoColor=white)
 ![PHP](https://img.shields.io/badge/PHP-8.0%2B-777BB4?logo=php&logoColor=white)
-![React](https://img.shields.io/badge/React-%40wordpress%2Fscripts-61DAFB?logo=react&logoColor=black)
+![React](https://img.shields.io/badge/React-18.3%20(%40wordpress%2Fscripts)-61DAFB?logo=react&logoColor=0F172A)
+![Three.js](https://img.shields.io/badge/Three.js-Pure%20WebGL%20Adapter-000000?logo=threedotjs&logoColor=white)
+![Zustand](https://img.shields.io/badge/Zustand-5.1-443E38?logo=react&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-UI-38B2AC?logo=tailwindcss&logoColor=white)
+![WPGraphQL](https://img.shields.io/badge/WPGraphQL-Headless%20API-E10098?logo=graphql&logoColor=white)
 
 ---
 
@@ -35,10 +38,16 @@
 
 ---
 
-#### Step 2: เลือกช่องจอดและกรอกทะเบียนรถ
+#### Step 2: เลือกช่องจอด (3D / ผัง / รายการ) และกรอกทะเบียนรถ
 
-- สลับระหว่าง **ผัง** กับ **รายการ** หรือเลือกแท็บแถวที่ต้องการ
-- เลือกช่องให้ครบตามจำนวนรถ ระบบจะจัดช่องให้รถแต่ละคันตามลำดับ
+- สลับระหว่าง **`3D`** (ค่าเริ่มต้น), **`ผัง`** และ **`รายการ`** หรือเลือกแท็บแถว (`ทุกแถว` / `A–B` / `C–D` / `E–F`) เพื่อสั่งกล้อง fly-to
+- ในมุมมอง **3D Interactive Parking Map** (Pure Three.js adapter, lazy-loaded เฉพาะตอนเปิดแท็บ 3D):
+  - ลากเพื่อหมุน · เลื่อนล้อเพื่อซูม · กดช่องสีเขียวเพื่อเลือก · กดรถคันอื่นของตัวเองเพื่อสลับคัน
+  - รถคันที่เลือก (`#c81032`) ถอยเข้าซอง 2 จังหวะพร้อมล้อหมุน/เลี้ยว, เอียงตัว/หน้าทิ่ม, ไฟหน้า/ไฟเบรก, เส้นนำทาง GLSL chevron, กรอบเรืองแสง SDF และหมุดลอย
+  - รถคันอื่นของตัวเอง (`#d46a7d`) แสดงป้าย `#1/#2/#3` ลอยเหนือรถ (`depthTest: false`)
+  - องค์ประกอบสถาปัตยกรรมครบชุด: หลังคากันแดดโปร่งแสง (`raycast = noop`), เสาไฟถนน + light pool โหมดมืด, รั้วรอบลาน + ซุ้มทางเข้า, ต้นไม้ และป้ายชื่อแถว
+  - Sync โหมด Light / Dark อัตโนมัติผ่าน `MutationObserver` บน `data-theme`
+  - มีปุ่มควบคุม `+`, `-`, `ดูมุมกว้าง` และ **`Export .glb`** (lazy-loaded `GLTFExporter`)
 - เปิดรายการ **รถของคุณ** เพื่อกรอกทะเบียนแต่ละคัน หรือเลือกทะเบียนที่บันทึกไว้ เมื่อกรอกครบจึงกด **ถัดไป**
 
 ![Step 2: ผังช่องจอดและช่องกรอกทะเบียน](docs/images/carpark-step2-parking-map.png)
@@ -86,10 +95,59 @@
 
 ---
 
+## Tech Stack
+
+| Layer | Technology | Notes |
+| --- | --- | --- |
+| **CMS / Backend** | WordPress `7.1.5` + PHP `8.0+` | Theme `fluffy-dev`, custom REST endpoints `/wp-json/custom/v1/*` |
+| **GraphQL (Headless Bridge)** | WPGraphQL + MU Plugins | `mu-plugins/okpark-page-meta.php`, `mu-plugins/fluffy-graphql.php` |
+| **Interactive UI** | React `18.3.1` (`@wordpress/element`) | Build ด้วย `@wordpress/scripts ^30.15.0` |
+| **State Management** | Zustand `^5.1.0` | `useCarparkStore.js` (Single Source of Truth สำหรับทุกมุมมอง) |
+| **3D Parking Map** | Three.js `^0.187.0` (Pure WebGL Adapter) | **ไม่ใช้ `@react-three/fiber` v9** เพื่อเลี่ยงความขัดแย้งกับ React 18 ของ WordPress, โหลดแบบ lazy chunk |
+| **Icons & Dates** | `@remixicon/react`, `date-fns`, `react-day-picker` | UI icons และตัวเลือกวันที่ |
+| **Deploy** | GitHub Actions FTP | `.github/workflows/deploy.yml` (deploy เมื่อ push เข้า `main`) |
+
+---
+
 ## โครงสร้างโปรเจกต์
 
-- `app/public/wp-content/themes/fluffy-dev/` — WordPress Theme + React (`src/react/`)
-- `.github/workflows/deploy.yml` — GitHub Actions สำหรับ build React และ deploy ขึ้น FTP เมื่อ push เข้า `main`
+```text
+parking-system/
+├── app/public/wp-content/
+│   ├── mu-plugins/
+│   │   ├── fluffy-graphql.php            # Custom WPGraphQL schema fields
+│   │   └── okpark-page-meta.php          # ACF / page meta exposed to Headless frontends
+│   └── themes/fluffy-dev/
+│       ├── inc/react-app.php             # Enqueue React bundles & localize config
+│       ├── src/react/
+│       │   ├── booking/
+│       │   │   ├── CarparkBooking.js     # Step 1–4 wizard (vehicleRows repeater)
+│       │   │   ├── ParkingStep2.js       # 3D / Map / List views & car plate panel
+│       │   │   ├── useCarparkStore.js    # Zustand booking store
+│       │   │   ├── parkingMapUtils.js    # Shared layout & validation helpers
+│       │   │   └── parking3d/            # Pure Three.js 3D adapter (3 files)
+│       │   │       ├── mountParking3D.js     # WebGL viewer, animation, raycast, Export .glb
+│       │   │       ├── parkingCoordinates.js # 2D→3D coordinates & rear-in curve math
+│       │   │       └── parkingGeometry.js    # EV sedan ExtrudeGeometry & procedural textures
+│       │   ├── auth/                     # Login, Register, Forgot Password
+│       │   ├── profile/                  # Customer profile & saved plates
+│       │   ├── operations/               # Check-in / Driver jobs
+│       │   ├── dashboard/                # Admin booking dashboard
+│       │   └── styles/booking-surfaces.css
+│       └── build/react/                  # Production bundles + lazy 3D chunks
+│           ├── booking.js                # Main booking entry (~175 KiB, no Three.js)
+│           ├── 380.js                    # Lazy chunk: three + OrbitControls
+│           ├── 595.js                    # Lazy chunk: mountParking3D + geometry + coords
+│           └── 96.js                     # Lazy chunk: GLTFExporter (loaded on Export .glb)
+├── docs/images/                          # Flowcharts & screenshots
+└── .github/workflows/deploy.yml          # CI/CD build & FTP deploy on push to main
+```
+
+### Headless Frontends ที่เชื่อมกับหลังบ้านนี้
+- **Next.js (App Router)**: [`parking-system-nextjs-headless`](https://github.com/apkgap/parking-system-nextjs-headless)
+- **Astro**: [`parking-system-astro`](https://github.com/apkgap/parking-system-astro)
+
+---
 
 ## การพัฒนา (Development)
 
@@ -97,5 +155,14 @@
 cd app/public/wp-content/themes/fluffy-dev
 npm install
 npm run start   # Watch mode
-npm run build   # Production build
+npm run build   # Production build (outputs booking.js + lazy 3D chunks)
 ```
+
+> **หมายเหตุ:** ระบบ 3D ใช้ Pure Three.js adapter แทน `@react-three/fiber` v9 เพราะ WordPress `7.1.5` ใช้ **React `18.3.1`** (ขณะที่ R3F v9 ต้องใช้ React 19) ทำให้ theme ทำงานได้ standalone หลัง build โดยไม่พึ่ง repo Headless และไม่ชนเวอร์ชัน React ของ WordPress Core
+
+---
+
+## Git Workflow
+
+- งานพัฒนาหลักอยู่ที่ branch **`dev`**
+- Deploy ขึ้นเซิร์ฟเวอร์อัตโนมัติผ่าน GitHub Actions เมื่อ merge เข้า **`main`** เท่านั้น
